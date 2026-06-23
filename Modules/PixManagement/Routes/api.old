@@ -1,0 +1,41 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Modules\PixManagement\Http\Controllers\Api\V1\PixController;
+
+Route::group(['prefix' => 'v1', 'as' => 'v1.pix.'], function () {
+
+    // Gera cobrança Pix via BTG Pactual
+    // POST /api/v1/pix/generate
+    Route::post('pix/generate', [PixController::class, 'generate']);
+
+    // Polling: verifica se o pagamento foi confirmado
+    // GET /api/v1/pix/status?trip_id=xxx
+    Route::get('pix/status', [PixController::class, 'status']);
+
+    // Webhook receptor do BTG Pactual
+    // POST /api/v1/pix/webhook
+    Route::post('pix/webhook', [PixController::class, 'webhook']);
+
+    Route::get('pix/debug-company', function() {
+        $token = \Modules\PixManagement\Models\BtgToken::latest()->first();
+
+        $ch = curl_init('https://api.sandbox.empresas.btgpactual.com/v1/companies');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER     => [
+                'Authorization: Bearer ' . $token->access_token,
+                'Accept: application/json',
+            ],
+            CURLOPT_SSL_VERIFYPEER => false,
+        ]);
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        return response()->json([
+            'httpCode' => $httpCode,
+            'response' => json_decode($response),
+        ]);
+    });
+});

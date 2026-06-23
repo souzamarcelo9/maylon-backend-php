@@ -1,0 +1,11 @@
+{
+    "name": "PixManagement",
+    "alias": "PixManagement",
+    "description": "Módulo de pagamento via Pix - BTG Pactual",
+    "keywords": ["pix", "payment", "btg"],
+    "priority": 0,
+    "providers": [
+        "Modules\\PixManagement\\Providers\\PixManagementServiceProvider"
+    ],
+    "files": []
+}
